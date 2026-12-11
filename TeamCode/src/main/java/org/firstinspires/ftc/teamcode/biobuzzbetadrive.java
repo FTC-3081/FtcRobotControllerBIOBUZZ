@@ -29,7 +29,9 @@ package org.firstinspires.ftc.teamcode;/* Copyright (c) 2021 FIRST. All rights r
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 
@@ -71,6 +73,19 @@ public class biobuzzbetadrive extends LinearOpMode {
     private DcMotor rightFront = null;
     private DcMotor rightBack = null;
 
+    private CRServo Cycle1 = null;
+
+    //initialize intake
+
+    private DcMotor IntakeLeft = null;
+    private DcMotor IntakeRight = null;
+
+
+    //test stuff
+    //boolean CycleMode = false;
+
+    //boolean LastXState = false;
+
 
     @Override
     public void runOpMode() {
@@ -81,6 +96,13 @@ public class biobuzzbetadrive extends LinearOpMode {
         leftBack = hardwareMap.get(DcMotor.class, "leftBack");
         rightFront = hardwareMap.get(DcMotor.class, "rightFront");
         rightBack = hardwareMap.get(DcMotor.class, "rightBack");
+
+        //init servos
+        Cycle1 = hardwareMap.get(CRServo.class, "Cycle1");
+
+        //separate group for intake
+        IntakeLeft = hardwareMap.get(DcMotor.class, "IntakeLeft");
+        IntakeRight = hardwareMap.get(DcMotor.class, "IntakeRight");
 
         // ########################################################################################
         // !!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
@@ -96,6 +118,10 @@ public class biobuzzbetadrive extends LinearOpMode {
         leftBack.setDirection(DcMotor.Direction.REVERSE);
         rightFront.setDirection(DcMotor.Direction.FORWARD);
         rightBack.setDirection(DcMotor.Direction.FORWARD);
+
+        IntakeLeft.setDirection(DcMotor.Direction.REVERSE);
+        IntakeRight.setDirection(DcMotor.Direction.FORWARD);
+
 
         //set zero power behavior
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -120,6 +146,7 @@ public class biobuzzbetadrive extends LinearOpMode {
             double lateral =  gamepad1.left_stick_x;
             double yaw     =  gamepad1.right_stick_x;
             double slowmode = gamepad1.right_bumper ? 0.5 : 1.0;
+            double Cycle = gamepad1.left_bumper ? 1.0 : 0.0;
 
             // Combine the joystick requests for each axis-motion to determine each wheel's power.
             // Set up a variable for each drive wheel to save the power level for telemetry.
@@ -127,6 +154,12 @@ public class biobuzzbetadrive extends LinearOpMode {
             double frontRightPower = axial - lateral - yaw;
             double backLeftPower   = axial - lateral + yaw;
             double backRightPower  = axial + lateral - yaw;
+
+            //intake power logic
+            double intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
+
+            boolean GameX = gamepad1.x;
+            double CycleUp = GameX ? 1.0 : 0.0;
 
             // Normalize the values so no wheel power exceeds 100%
             // This ensures that the robot maintains the desired motion.
@@ -157,12 +190,17 @@ public class biobuzzbetadrive extends LinearOpMode {
             frontRightPower = gamepad1.y ? 1.0 : 0.0;  // Y gamepad
             backRightPower  = gamepad1.b ? 1.0 : 0.0;  // B gamepad
             */
-
+            Cycle = Cycle * -1;
             // Send calculated power to wheels
             leftFront.setPower(frontLeftPower * slowmode);
             rightFront.setPower(frontRightPower * slowmode);
             leftBack.setPower(backLeftPower * slowmode);
             rightBack.setPower(backRightPower * slowmode);
+            Cycle1.setPower(intakePower);
+
+            IntakeRight.setPower(intakePower * .45);
+            IntakeLeft.setPower(intakePower);
+
 
 
 
